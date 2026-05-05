@@ -1,0 +1,317 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} | CRAZY GIRL{% endblock %}
+
+{% block meta %}
+    <!-- Open Graph / Social Media Meta Tags -->
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="{{ product.name }} | CRAZY GIRL">
+    <meta property="og:description" content="{{ product.description|truncatewords:20 }}">
+    {% if product.image %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}">
+    {% else %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'hero.jpg' %}">
+    {% endif %}
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="product:price:amount" content="{% if product.on_sale %}{{ product.discount_price }}{% else %}{{ product.price }}{% endif %}">
+    <meta property="product:price:currency" content="INR">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ product.name }} | CRAZY GIRL">
+    <meta name="twitter:description" content="{{ product.description|truncatewords:20 }}">
+    {% if product.image %}
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5 mb-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-5">
+        <ol class="breadcrumb" style="font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;">
+            <li class="breadcrumb-item"><a href="/" class="text-muted text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="/?category={{ product.category.id }}" class="text-muted text-decoration-none">{{ product.category }}</a></li>
+            <li class="breadcrumb-item active text-dark" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row gx-lg-5">
+        <!-- Image Gallery -->
+        <div class="col-md-5 mb-4 mb-md-0">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" class="img-fluid w-100" style="object-fit: contain; max-height: 500px;">
+            {% else %}
+            <div class="text-muted d-flex align-items-center justify-content-center" style="height:500px; background-color: #111; font-weight: 800; font-size: 4rem; color: var(--accent-pop); font-family: 'Montserrat', sans-serif;">
+                CG
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Product Info -->
+        <div class="col-md-7 d-flex flex-column justify-content-center py-4">
+            <h1 class="display-5 fw-bold mb-1">{{ product.name }}</h1>
+            
+            <!-- Star Rating Display -->
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <div style="color: var(--accent-pop);">
+                    {% for i in stars %}
+                        <i class="bi {% if i <= avg_rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                    {% endfor %}
+                </div>
+                <span class="text-muted small">({{ reviews|length }} Reviews)</span>
+            </div>
+            
+            <p class="mb-4">
+                <a href="/?category={{ product.category.id }}" class="text-decoration-none fw-bold" style="letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem; color: var(--accent-pop);">
+                    {{ product.category }}
+                </a>
+            </p>
+            
+            <h3 class="mb-3" style="font-family: 'Montserrat', sans-serif; font-weight: 400;">₹{{ product.price|floatformat:0 }}</h3>
+
+            <!-- Wishlist / Like Button (AJAX) -->
+            {% if request.user.is_authenticated %}
+            <div class="mb-4 d-inline-block">
+                <button type="button" 
+                    onclick="toggleWishlist({{ product.pk }}, this)"
+                    class="btn d-flex align-items-center gap-2 px-4 py-2 wishlist-detail-btn {% if is_wished %}active{% endif %}"
+                    style="border: 2px solid {% if is_wished %}var(--accent-pop){% else %}#ccc{% endif %}; background: #fff; border-radius: 50px; font-family: 'Montserrat', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; color: {% if is_wished %}var(--accent-pop){% else %}#888{% endif %}; cursor: pointer; transition: all 0.2s ease;">
+                    <i class="bi {% if is_wished %}bi-heart-fill{% else %}bi-heart{% endif %}" style="font-size: 1.1rem;"></i>
+                    <span class="btn-text">{% if is_wished %}LIKED{% else %}LIKE{% endif %}</span>
+                </button>
+            </div>
+            {% else %}
+            <div class="mb-4 d-inline-block">
+                <a href="/accounts/login/?next={{ request.path }}" 
+                    class="btn d-flex align-items-center gap-2 px-4 py-2 wishlist-detail-btn"
+                    style="border: 2px solid #ccc; background: #fff; border-radius: 50px; font-family: 'Montserrat', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; color: #888; text-decoration: none;">
+                    <i class="bi bi-heart" style="font-size: 1.1rem;"></i>
+                    <span class="btn-text">LIKE</span>
+                </a>
+            </div>
+            {% endif %}
+            
+            <div class="mb-4">
+                <p style="line-height: 1.8; color: #555;">{{ product.description }}</p>
+            </div>
+            
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <p class="mb-0" style="font-size: 0.9rem; letter-spacing: 1px;">AVAILABILITY:</p>
+                {% if product.stock > 0 %}
+                <span style="color: #6b8e23; font-weight: 500; font-size: 0.9rem; letter-spacing: 1px;">IN STOCK ({{ product.stock }})</span>
+                {% else %}
+                <span class="text-danger" style="font-weight: 500; font-size: 0.9rem; letter-spacing: 1px;">SOLD OUT</span>
+                {% endif %}
+            </div>
+            
+            <hr class="mb-4" style="opacity: 0.1;">
+
+            <!-- Size Selector -->
+            {% if "bag" not in product.category.name|lower %}
+            <div class="mb-4">
+                <p class="mb-2" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">Select Size</p>
+                <div class="d-flex flex-wrap gap-2" id="sizeOptions">
+                    {% for size in sizes %}
+                    <button type="button"
+                        class="size-btn"
+                        data-size="{{ size }}"
+                        onclick="selectSize(this)"
+                        style="
+                            min-width: 52px;
+                            padding: 0.5rem 0.8rem;
+                            border: 2px solid #2a2a2a;
+                            background: #fff;
+                            color: #1c1c1c;
+                            font-family: 'Montserrat', sans-serif;
+                            font-weight: 700;
+                            font-size: 0.8rem;
+                            letter-spacing: 1px;
+                            cursor: pointer;
+                            transition: all 0.2s ease;
+                        ">{{ size }}</button>
+                    {% endfor %}
+                </div>
+
+            </div>
+            {% endif %}
+
+            <!-- Add to Bag Form (AJAX) -->
+            <form method="POST" action="/cart/add/{{ product.pk }}/" id="addToBagForm" onsubmit="event.preventDefault(); if(validateSize()) handleAddToBag(this);">
+                {% csrf_token %}
+                <input type="hidden" name="size" id="selectedSize" value="{% if 'bag' in product.category.name|lower %}OS{% endif %}">
+                
+                <!-- Quantity Selector -->
+                <div class="mb-4">
+                    <p class="mb-2" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">Quantity</p>
+                    <div class="d-flex align-items-center" style="border: 2px solid #2a2a2a; width: fit-content; background: #fff;">
+                        <button type="button" class="btn btn-link text-dark p-2" onclick="changeQty(-1)" style="text-decoration: none; width: 45px; border-right: 1px solid #ddd; border-radius:0;">
+                            <i class="bi bi-dash-lg" style="font-weight: bold;"></i>
+                        </button>
+                        <input type="number" id="quantityDisplay" value="1" min="1" max="{{ product.stock }}" 
+                            style="width: 60px; border: none; text-align: center; font-weight: 700; background: transparent; font-family: 'Montserrat', sans-serif;" readonly>
+                        <input type="hidden" name="quantity" id="quantityHidden" value="1">
+                        <button type="button" class="btn btn-link text-dark p-2" onclick="changeQty(1)" style="text-decoration: none; width: 45px; border-left: 1px solid #ddd; border-radius:0;">
+                            <i class="bi bi-plus-lg" style="font-weight: bold;"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-trendy py-3 w-100 mb-3 brand-font"
+                    style="font-size: 1.1rem; border: 2px solid #2a2a2a; transition: all 0.2s ease;">
+                    ADD TO BAG
+                </button>
+            </form>
+
+
+
+            <p class="text-center fw-bold" style="font-size: 0.8rem; letter-spacing: 1px; color: #1c1c1c;">
+                <i class="bi bi-shield-check me-2" style="color: var(--accent-pop);"></i>SECURE CHECKOUT & FREE RETURNS
+            </p>
+
+        
+        </div>
+    </div>
+</div>
+
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="container py-5 border-top" style="border-color: #ddd !important;">
+    <div class="row">
+        <!-- Review List -->
+        <div class="col-lg-8 mb-5 mb-lg-0">
+            <h3 class="brand-font mb-5" style="font-size: 1.8rem;">CUSTOMER <span style="color: var(--accent-pop);">REVIEWS</span></h3>
+            
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="mb-4 pb-4 border-bottom" style="border-color: #eee !important;">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <p class="mb-0 fw-bold brand-font" style="font-size: 0.9rem;">{{ review.user.username }}</p>
+                            <div style="color: var(--accent-pop); font-size: 0.75rem;">
+                                {% for i in stars %}
+                                    <i class="bi {% if i <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <span class="text-muted small">{{ review.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <p class="mb-0 text-muted" style="font-size: 0.95rem; line-height: 1.6;">{{ review.comment }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No reviews yet. Be the first to share your thoughts!</p>
+            {% endif %}
+        </div>
+
+        <!-- Review Form -->
+        <div class="col-lg-4">
+            <div class="p-4" style="border: 2px solid #1c1c1c; background: #fff;">
+                <h4 class="brand-font mb-4" style="font-size: 1.2rem;">WRITE A REVIEW</h4>
+                {% if request.user.is_authenticated %}
+                <form method="POST" action="{% url 'submit_review' product.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">RATING</label>
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5" required /><label for="star5" title="5 stars"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"><i class="bi bi-star-fill"></i></label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label small fw-bold">COMMENT</label>
+                        <textarea class="form-control rounded-0 border-dark" id="comment" name="comment" rows="4" required placeholder="Tell us what you think..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-trendy w-100">SUBMIT REVIEW</button>
+                </form>
+                {% else %}
+                <p class="small text-muted mb-0">Please <a href="/accounts/login/" class="text-dark fw-bold">Log In</a> to leave a review.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Products Section -->
+{% if related_products %}
+<div class="container py-5 border-top" style="border-color: #ddd !important;">
+    <h3 class="brand-font mb-5 text-center" style="font-size: 2rem;">YOU MAY ALSO <span style="color: var(--accent-pop);">LIKE</span></h3>
+    <div class="row g-4">
+        {% for rel in related_products %}
+        <div class="col-md-3">
+            <div class="card h-100 product-card" style="border: 2px solid #1c1c1c; border-radius: 0; position: relative;">
+                
+                <!-- Floating Heart for Related Products -->
+                {% if request.user.is_authenticated %}
+                <button type="button" 
+                    onclick="toggleWishlist({{ rel.pk }}, this)"
+                    class="heart-btn {% if rel.pk in wished_ids %}active{% endif %}" 
+                    style="position: absolute; top: 10px; right: 10px; z-index: 5;"
+                    title="Like this product">
+                    <i class="bi {% if rel.pk in wished_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                </button>
+                {% endif %}
+
+                <a href="{% url 'product_detail' rel.pk %}" class="text-decoration-none">
+                    {% if rel.image %}
+                    <img src="{{ rel.image.url }}" class="card-img-top rounded-0" style="height: 250px; object-fit: contain; padding: 1rem;">
+                    {% else %}
+                    <div style="height: 250px; background: #1c1c1c; display: flex; align-items: center; justify-content: center; color: var(--accent-pop); font-weight: 800;">CG</div>
+                    {% endif %}
+                    <div class="card-body text-center p-3">
+                        <h6 class="brand-font mb-1 text-dark" style="font-size: 0.9rem;">{{ rel.name }}</h6>
+                        <p class="fw-bold mb-0" style="color: var(--accent-pop); font-size: 1rem;">₹{{ rel.price|floatformat:0 }}</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+
+
+<script>
+    function selectSize(btn) {
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('selectedSize').value = btn.getAttribute('data-size');
+        document.getElementById('sizeError').style.display = 'none';
+    }
+
+    function changeQty(delta) {
+        const display = document.getElementById('quantityDisplay');
+        const hidden = document.getElementById('quantityHidden');
+        let current = parseInt(display.value);
+        let next = current + delta;
+        const max = parseInt(display.getAttribute('max')) || 99;
+        
+        if (next >= 1 && next <= max) {
+            display.value = next;
+            hidden.value = next;
+        }
+    }
+
+    function validateSize() {
+        const size = document.getElementById('selectedSize').value;
+        if (!size) {
+            showToast('Please select a size first', 'bi-exclamation-triangle-fill', 'error');
+            return false;
+        }
+        return true;
+    }
+
+
+
+    // Update global bag count on load for this specific product page
+    window.addEventListener('DOMContentLoaded', () => {
+        updateBagCount({{ cart_count }});
+    });
+</script>
+{% endblock %}

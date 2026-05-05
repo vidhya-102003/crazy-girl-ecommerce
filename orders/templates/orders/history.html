@@ -1,0 +1,66 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Orders | CRAZY GIRL{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="brand-font" style="font-size: 2.5rem; text-shadow: 2px 2px 0px rgba(255,0,127,0.2);">YOUR ORDERS</h2>
+        <a href="/" class="btn btn-trendy d-none d-md-inline-block text-uppercase" style="font-weight: 700; letter-spacing: 1px; padding: 0.8rem 1.5rem;">CONTINUE SHOPPING</a>
+    </div>
+
+    {% if orders %}
+    <div class="row g-4">
+        {% for order in orders %}
+        <div class="col-12">
+            <div class="border border-dark p-0 bg-white" style="box-shadow: 6px 6px 0px rgba(0,0,0,1);">
+                <div class="d-flex justify-content-between align-items-center p-3 border-bottom border-dark" style="background-color: #f8f9fa;">
+                    <span class="brand-font" style="font-size: 1.1rem;">ORDER <span style="color: var(--accent-pop);">#{{ order.pk }}</span></span>
+                    <span class="badge" style="{% if order.status == 'Pending' %}background-color: #ffc107; color: #000;{% elif order.status == 'Shipped' %}background-color: #0d6efd; color: #fff;{% else %}background-color: #198754; color: #fff;{% endif %} font-size: 0.8rem; padding: 0.5rem 1rem; border-radius: 0; border: 2px solid #000;">{{ order.status|upper }}</span>
+                </div>
+                <div class="p-4">
+                    <p class="text-muted mb-3" style="font-size: 0.85rem; letter-spacing: 1px;"><i class="bi bi-calendar3 me-2"></i>PLACED ON: {{ order.created_at|date:"M d, Y" }}</p>
+                    
+                    <div class="table-responsive">
+                        <table class="table mb-0 align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="brand-font text-uppercase" style="font-size: 0.8rem; letter-spacing: 1px;">Item</th>
+                                    <th class="brand-font text-uppercase text-center" style="font-size: 0.8rem; letter-spacing: 1px;">Qty</th>
+                                    <th class="brand-font text-uppercase text-end" style="font-size: 0.8rem; letter-spacing: 1px;">Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td class="fw-bold" style="font-size: 0.95rem;">{{ item.product.name }}</td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end fw-bold">₹{{ item.subtotal|floatformat:0 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end mt-4">
+                        <div class="text-end border-top border-dark pt-3" style="min-width: 200px;">
+                            <span class="text-muted" style="font-size: 0.85rem; letter-spacing: 1px;">TOTAL AMOUNT</span>
+                            <h3 class="brand-font mb-0 mt-1" style="color: var(--accent-pop);">₹{{ order.total_price|floatformat:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="text-center py-5 my-5 border border-dark" style="box-shadow: 10px 10px 0px rgba(0,0,0,1); background-color: #fff;">
+        <i class="bi bi-box-seam" style="font-size: 5rem; color: var(--accent-pop);"></i>
+        <h3 class="brand-font mt-4 mb-3">NO ORDERS YET</h3>
+        <p class="text-muted mb-4" style="font-family: 'Montserrat', sans-serif;">You haven't bought anything from the new drop.</p>
+        <a href="/" class="btn btn-trendy px-5 py-3">START SHOPPING</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

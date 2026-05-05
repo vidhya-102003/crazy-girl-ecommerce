@@ -1,0 +1,80 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Your Bag | CRAZY GIRL{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="brand-font" style="font-size: 2.5rem;">YOUR BAG</h2>
+        <a href="/" class="btn btn-trendy d-none d-md-inline-block text-uppercase" style="font-weight: 700; letter-spacing: 1px; padding: 0.8rem 1.5rem;">CONTINUE SHOPPING</a>
+    </div>
+
+    {% if cart_items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="border border-dark p-4 bg-white">
+                {% for item in cart_items %}
+                <div class="d-flex flex-column flex-sm-row align-items-center gap-4 mb-4 pb-4 {% if not forloop.last %}border-bottom{% endif %}" style="border-color: #ddd !important;">
+                    {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" style="width:120px; height:120px; object-fit:contain; background-color: #f8f9fa; border: 2px solid #000;">
+                    {% else %}
+                    <div style="width:120px; height:120px; background-color: #000; border: 2px solid #000; display:flex; align-items:center; justify-content:center; color:var(--accent-pop); font-size:2rem; font-weight:800;">CG</div>
+                    {% endif %}
+                    
+                    <div class="flex-grow-1 text-center text-sm-start">
+                        <h5 class="brand-font mb-1" style="font-size: 1.2rem;">{{ item.product.name }}</h5>
+
+                        <p class="text-muted mb-2" style="font-size: 0.85rem; font-family: 'Montserrat', sans-serif;">₹{{ item.product.price|floatformat:0 }} × {{ item.quantity }}</p>
+                        <h4 class="mb-0 fw-bold" style="font-size: 1.3rem;">₹{{ item.total_price|floatformat:0 }}</h4>
+                    </div>
+                    
+                    <a href="/cart/remove/{{ item.pk }}/" class="text-dark mt-3 mt-sm-0" style="font-size: 1.5rem; transition: color 0.3s;" onmouseover="this.style.color='#ff007f'" onmouseout="this.style.color='#000'" aria-label="Remove item">
+                        <i class="bi bi-trash3-fill"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="border border-dark p-4" style="background-color: #000; color: #fff;">
+                <h4 class="brand-font mb-4 text-center">ORDER SUMMARY</h4>
+                
+                <div class="d-flex justify-content-between mb-3 text-uppercase" style="font-size: 0.9rem; letter-spacing: 1px;">
+                    <span style="color: #aaa;">Subtotal</span>
+                    <span class="fw-bold">₹{{ total|floatformat:0 }}</span>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-4 text-uppercase" style="font-size: 0.9rem; letter-spacing: 1px;">
+                    <span style="color: #aaa;">Shipping</span>
+                    <span style="color: var(--accent-pop); font-weight: bold;">FREE</span>
+                </div>
+                
+                <hr style="border-color: #444;">
+                
+                <div class="d-flex justify-content-between my-4">
+                    <span class="brand-font" style="font-size: 1.2rem;">TOTAL</span>
+                    <span class="brand-font" style="font-size: 1.5rem; color: var(--accent-pop);">₹{{ total|floatformat:0 }}</span>
+                </div>
+                
+                <a href="/orders/place/" class="w-100 d-inline-block text-center mb-3 fw-bold" style="background-color: transparent; color: #fff; border: 1px solid #fff; padding: 1rem; font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase; text-decoration: none; transition: all 0.3s ease; font-family: 'Montserrat', sans-serif;" onmouseover="this.style.backgroundColor='#fff'; this.style.color='#000';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#fff';">
+                    PROCEED TO CHECKOUT <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+                
+                <p class="text-center mb-0" style="font-size: 0.75rem; color: #aaa; letter-spacing: 1px;">
+                    <i class="bi bi-lock-fill me-1"></i> SECURE ENCRYPTED CHECKOUT
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="text-center py-5 my-5 border border-dark" style="background-color: #fff;">
+        <i class="bi bi-bag-x" style="font-size: 5rem; color: var(--accent-pop);"></i>
+        <h3 class="brand-font mt-4 mb-3">YOUR BAG IS EMPTY</h3>
+        <p class="text-muted mb-4" style="font-family: 'Montserrat', sans-serif;">Looks like you haven't added any styles yet.</p>
+        <a href="/" class="btn btn-trendy px-5 py-3">START SHOPPING</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

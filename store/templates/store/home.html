@@ -1,0 +1,178 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}Shop All | CRAZY GIRL{% endblock %}
+
+{% block content %}
+<!-- Edgy Hero Carousel Section -->
+<div id="heroCarousel" class="carousel slide carousel-fade mb-5 border-bottom border-dark" data-bs-ride="carousel" style="height: 60vh; margin-top: -1rem; border-width: 4px !important; overflow: hidden;">
+    <div class="carousel-inner h-100">
+        {% for product in featured_products %}
+        <div class="carousel-item h-100 {% if forloop.first %}active{% endif %}">
+            <div class="h-100 w-100" style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('{% if product.image %}{{ product.image.url }}{% else %}/static/hero.jpg{% endif %}') center/cover no-repeat;"></div>
+        </div>
+        {% empty %}
+        <div class="carousel-item h-100 active">
+            <div class="h-100 w-100" style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/static/hero.jpg') center/cover no-repeat;"></div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Hero Text Overlay (Static on top of slideshow) -->
+    <div class="position-absolute top-50 start-50 translate-middle text-center w-100" style="z-index: 10; color: #fff;">
+        <div class="px-3">
+            <h1 class="display-2 fw-bold mb-3 brand-font" style="text-shadow: 4px 4px 0px rgba(0,0,0,1); letter-spacing: 2px;">
+                {% if current_tab == 'trending' %}TRENDING NOW{% else %}NEW DROPS{% endif %}
+            </h1>
+            <p class="lead mb-4" style="font-family: 'Montserrat', sans-serif; letter-spacing: 4px; font-weight:800; text-shadow: 2px 2px 0px rgba(0,0,0,1); text-transform: uppercase;">
+                {% if current_tab == 'trending' %}Most wanted styles{% else %}Fresh out of the studio{% endif %}
+            </p>
+            <a href="#collection" class="btn btn-trendy py-3 px-5 text-uppercase hero-btn" style="border: 2px solid #000;">
+                {% if current_tab == 'trending' %}Shop The Hype{% else %}Shop The Drop{% endif %}
+            </a>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" style="width: 5%; z-index: 11;">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" style="width: 5%; z-index: 11;">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+<style>
+    .hero-btn:hover {
+        box-shadow: 6px 6px 0px rgba(0,0,0,1) !important;
+    }
+</style>
+
+<div class="container mb-5" id="collection">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="brand-font mb-0" style="font-size: 2.2rem; letter-spacing: 1px;">THE <span style="color: var(--accent-pop);">COLLECTION</span></h2>
+        <div class="text-muted small d-none d-md-block">SHOWING {{ products|length }} UNIQUE STYLES</div>
+    </div>
+
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-6 col-md-4 col-lg-3 animate-reveal" style="animation-delay: calc({{ forloop.counter0 }} * 0.05s);">
+            <div class="card h-100 product-card group" style="border: 3px solid #000; border-radius: 0; box-shadow: 8px 8px 0px rgba(0,0,0,1); background-color: #fff; transition: transform 0.2s;">
+                <div class="position-relative overflow-hidden border-bottom" style="border-color: #1c1c1c !important; background-color: #f8f9fa;">
+                    {% if product.on_sale %}
+                    <span class="position-absolute top-0 start-0 m-3 badge bg-danger text-uppercase brand-font" style="z-index: 5; padding: 0.5rem 0.8rem; border-radius: 0; letter-spacing: 1px;">SALE</span>
+                    {% endif %}
+                    
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top rounded-0" style="height:350px; object-fit:contain; padding: 1rem; transition: transform 0.5s ease;">
+                    {% else %}
+                    <div class="text-muted d-flex align-items-center justify-content-center" style="height:350px; background-color: #1c1c1c; font-weight: 800; font-size: 3rem; color: var(--accent-pop); font-family: 'Montserrat', sans-serif;">
+                        CG
+                    </div>
+                    {% endif %}
+
+                    <!-- Heart / Like Button (AJAX) -->
+                    {% if request.user.is_authenticated %}
+                    <button type="button" 
+                        onclick="toggleWishlist({{ product.pk }}, this)"
+                        class="heart-btn {% if product.pk in wished_ids %}active{% endif %}" 
+                        style="position: absolute; top: 10px; right: 10px; z-index: 2;"
+                        title="Like this product">
+                        <i class="bi {% if product.pk in wished_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                    </button>
+
+                    {% endif %}
+
+                    <div class="position-absolute w-100 h-100 top-0 start-0 d-flex flex-column align-items-center justify-content-center opacity-0 transition-all product-overlay" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);">
+                        <!-- Main Actions -->
+                        <div id="main-actions-{{ product.pk }}" class="d-flex flex-column align-items-center">
+                            <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-light rounded-pill py-2 px-4 mb-2 text-uppercase brand-font" style="font-size: 0.7rem; letter-spacing: 2px; border-width: 2px;">
+                                TRY ME
+                            </a>
+                        </div>
+
+                        <!-- Size Selector (Hidden by default) -->
+                        <div id="size-selector-{{ product.pk }}" class="d-none flex-column align-items-center">
+                            <p class="text-white mb-3 brand-font" style="font-size: 0.75rem; letter-spacing: 1px;">SELECT SIZE</p>
+                            <div class="d-flex gap-2 justify-content-center mb-3">
+                                {% if 'bag' in product.category.name|lower %}
+                                <button onclick="handleQuickAdd({{ product.pk }}, 'OS'); hideSizeSelector({{ product.pk }});" class="btn btn-light rounded-pill px-3 py-2 fw-bold" style="font-size: 0.7rem;">OS</button>
+                                {% else %}
+                                <button onclick="handleQuickAdd({{ product.pk }}, 'S'); hideSizeSelector({{ product.pk }});" class="btn btn-light rounded-circle fw-bold" style="width: 38px; height: 38px; font-size: 0.7rem; padding: 0;">S</button>
+                                <button onclick="handleQuickAdd({{ product.pk }}, 'M'); hideSizeSelector({{ product.pk }});" class="btn btn-light rounded-circle fw-bold" style="width: 38px; height: 38px; font-size: 0.7rem; padding: 0;">M</button>
+                                <button onclick="handleQuickAdd({{ product.pk }}, 'L'); hideSizeSelector({{ product.pk }});" class="btn btn-light rounded-circle fw-bold" style="width: 38px; height: 38px; font-size: 0.7rem; padding: 0;">L</button>
+                                <button onclick="handleQuickAdd({{ product.pk }}, 'XL'); hideSizeSelector({{ product.pk }});" class="btn btn-light rounded-circle fw-bold" style="width: 38px; height: 38px; font-size: 0.7rem; padding: 0;">XL</button>
+                                {% endif %}
+                            </div>
+                            <button onclick="hideSizeSelector({{ product.pk }})" class="btn btn-link text-white text-decoration-none p-0" style="font-size: 0.65rem; letter-spacing: 1px;">BACK</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body text-center p-3">
+                    <h5 class="card-title mb-2 brand-font" style="font-size: 1.1rem; text-transform: uppercase;">{{ product.name }}</h5>
+                    {% if product.on_sale %}
+                    <p class="mb-0">
+                        <span class="fw-bold" style="color: var(--accent-pop); font-size: 1.2rem;">₹{{ product.discount_price|floatformat:0 }}</span>
+                        <span class="text-muted text-decoration-line-through ms-2" style="font-size: 0.9rem;">₹{{ product.price|floatformat:0 }}</span>
+                    </p>
+                    {% else %}
+                    <p class="fw-bold mb-0" style="color: var(--accent-pop); font-size: 1.2rem;">₹{{ product.price|floatformat:0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="lead text-muted" style="letter-spacing: 1px;">No products match your current filters.</p>
+            <a href="/" class="btn btn-outline-dark px-4 py-2 mt-3 rounded-0">View All Products</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function showSizeSelector(productId) {
+    document.getElementById(`main-actions-${productId}`).classList.remove('d-flex');
+    document.getElementById(`main-actions-${productId}`).classList.add('d-none');
+    document.getElementById(`size-selector-${productId}`).classList.remove('d-none');
+    document.getElementById(`size-selector-${productId}`).classList.add('d-flex');
+}
+
+function hideSizeSelector(productId) {
+    document.getElementById(`size-selector-${productId}`).classList.remove('d-flex');
+    document.getElementById(`size-selector-${productId}`).classList.add('d-none');
+    document.getElementById(`main-actions-${productId}`).classList.remove('d-none');
+    document.getElementById(`main-actions-${productId}`).classList.add('d-flex');
+}
+
+async function handleQuickAdd(productId, size) {
+    try {
+        const formData = new FormData();
+        formData.append('size', size);
+        formData.append('ajax', 'true');
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        const response = await fetch(`/cart/add/${productId}/`, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        const data = await response.json();
+        if (data.status === 'success') {
+            updateBagCount(data.cart_count);
+            const msg = size === 'OS' ? 'Added to Bag' : `Added to Bag (Size: ${size})`;
+            showToast(msg, 'bi-bag-check-fill');
+        } else {
+            showToast(data.error || 'Could not add to bag', 'bi-exclamation-triangle-fill', 'error');
+        }
+    } catch (error) {
+        console.error('Quick Add error:', error);
+        showToast('Something went wrong', 'bi-exclamation-triangle-fill', 'error');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order Confirmed | CRAZY GIRL{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="border border-dark p-5 text-center bg-white">
+
+                {% if order.paid %}
+                <!-- ── Online Payment Success ── -->
+                <div class="mb-2" style="font-size: 4.5rem; line-height:1;">
+                    <span style="color: var(--accent-pop);">✓</span>
+                </div>
+                <h2 class="brand-font mt-2 mb-1">PAYMENT SUCCESSFUL</h2>
+                <p class="text-muted mb-4" style="font-family:'Montserrat',sans-serif; letter-spacing:1px;">
+                    YOU SECURED THE BAG — PAID IN FULL.
+                </p>
+                {% else %}
+                <!-- ── Cash on Delivery ── -->
+                <i class="bi bi-bag-check-fill" style="font-size:4rem; color:var(--accent-pop);"></i>
+                <h2 class="brand-font mt-4 mb-1">ORDER CONFIRMED</h2>
+                <p class="text-muted mb-4" style="font-family:'Montserrat',sans-serif; letter-spacing:1px;">
+                    YOU SECURED THE BAG.
+                </p>
+                {% endif %}
+
+                <!-- Order ID badge -->
+                <div class="d-inline-block border border-dark p-3 px-5 mb-4" style="background-color:#f8f9fa;">
+                    <p class="mb-1 text-muted text-uppercase" style="font-size:0.8rem; letter-spacing:1px;">ORDER ID</p>
+                    <h4 class="brand-font mb-0">#{{ order.pk }}</h4>
+                </div>
+
+                <!-- Info cards -->
+                <div class="row text-start mb-4 mt-2 g-4">
+                    <div class="col-md-6">
+                        <div class="p-3 border h-100">
+                            <p class="text-muted mb-1 text-uppercase fw-bold" style="font-size:0.7rem; letter-spacing:2px;">Delivery Address</p>
+                            <p class="mb-0 small" style="line-height:1.6;">{{ order.address }}</p>
+                            <p class="mt-2 mb-0 small fw-bold">
+                                <i class="bi bi-telephone me-2"></i>{{ order.phone }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border h-100 bg-light">
+                            <p class="text-muted mb-1 text-uppercase fw-bold" style="font-size:0.7rem; letter-spacing:2px;">Payment</p>
+                            <h4 class="brand-font mb-1" style="color:var(--accent-pop);">
+                                ₹{{ order.total_price|floatformat:0 }}
+                            </h4>
+                            <p class="mb-0 small text-uppercase fw-bold">
+                                <i class="bi bi-credit-card me-2"></i>{{ order.payment_method }}
+                            </p>
+                            {% if order.paid and order.razorpay_payment_id %}
+                            <p class="mt-1 mb-0 small text-muted" style="font-size:0.7rem; word-break:break-all;">
+                                Payment ID: {{ order.razorpay_payment_id }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items table -->
+                <div class="table-responsive text-start">
+                    <table class="table mb-0 align-middle border border-dark">
+                        <thead class="table-dark border-dark">
+                            <tr>
+                                <th class="brand-font text-uppercase" style="font-size:0.8rem; letter-spacing:1px;">Item</th>
+                                <th class="brand-font text-uppercase text-center" style="font-size:0.8rem; letter-spacing:1px;">Size</th>
+                                <th class="brand-font text-uppercase text-center" style="font-size:0.8rem; letter-spacing:1px;">Qty</th>
+                                <th class="brand-font text-uppercase text-end" style="font-size:0.8rem; letter-spacing:1px;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr class="border-dark">
+                                <td class="fw-bold" style="font-size:0.95rem;">{{ item.product.name }}</td>
+                                <td class="text-center text-muted small">{{ item.size|default:"—" }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end fw-bold">₹{{ item.subtotal|floatformat:0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <td colspan="3" class="text-end fw-bold brand-font text-uppercase"
+                                    style="font-size:0.85rem; letter-spacing:1px;">Grand Total</td>
+                                <td class="text-end fw-bold brand-font"
+                                    style="color:var(--accent-pop);">
+                                    ₹{{ order.total_price|floatformat:0 }}
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                {% if not order.paid %}
+                <div class="alert mt-4 rounded-0 border-0 text-start small"
+                     style="background:rgba(107,142,35,0.1); color:#3d5c00; letter-spacing:0.5px;">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Please keep the exact amount ready at delivery. Our delivery partner won't carry change.
+                </div>
+                {% endif %}
+
+                <div class="mt-5 d-flex flex-column flex-md-row justify-content-center gap-3">
+                    <a href="/orders/history/" class="btn btn-trendy py-3 px-4">VIEW ORDERS</a>
+                    <a href="/" class="btn btn-trendy py-3 px-4">CONTINUE SHOPPING</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

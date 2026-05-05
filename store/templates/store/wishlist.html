@@ -1,0 +1,86 @@
+{% extends 'store/base.html' %}
+{% block title %}My Wishlist | CRAZY GIRL{% endblock %}
+
+{% block content %}
+<div class="container py-5 mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-5">
+        <h2 class="brand-font" style="font-size: 2.5rem;">MY <span style="color: var(--accent-pop);">WISHLIST</span></h2>
+        <a href="/" class="btn btn-trendy text-uppercase" style="font-weight: 700; letter-spacing: 1px;">Continue Shopping</a>
+    </div>
+
+    {% if items %}
+    <div class="row g-4">
+        {% for item in items %}
+        <div class="col-md-4 col-lg-3">
+            <div class="card h-100" style="border: 3px solid #1c1c1c; border-radius: 0; background-color: #fff; position: relative;">
+                
+                <!-- Remove from Wishlist (Trash Icon) -->
+                <div style="position: absolute; top: 10px; right: 10px; z-index: 2;">
+                    <button type="button" 
+                        onclick="toggleWishlist({{ item.product.pk }}, this)"
+                        class="btn p-2" 
+                        style="background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: #ff4da6; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"
+                        title="Remove from Wishlist">
+                        <i class="bi bi-trash3-fill" style="font-size: 1.1rem;"></i>
+                    </button>
+                </div>
+
+                <!-- Product Image -->
+                <a href="{% url 'product_detail' item.product.pk %}">
+                    {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" class="card-img-top rounded-0"
+                        style="height: 300px; object-fit: contain; padding: 1rem; background-color: #f8f9fa;">
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center"
+                        style="height: 300px; background-color: #1c1c1c; font-size: 3rem; font-weight: 800; color: var(--accent-pop);">CG</div>
+                    {% endif %}
+                </a>
+
+                <div class="card-body text-center p-3">
+                    <h5 class="brand-font mb-1" style="font-size: 1rem;">{{ item.product.name }}</h5>
+                    <p class="fw-bold mb-3" style="color: var(--accent-pop); font-size: 1.1rem;">₹{{ item.product.price|floatformat:0 }}</p>
+                    
+                    <a href="{% url 'product_detail' item.product.pk %}" class="btn btn-trendy w-100 py-2 text-uppercase" style="font-size: 0.85rem; background-color: #1c1c1c; border-color: #1c1c1c;">
+                        <i class="bi bi-handbag-fill me-2"></i>View Style
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="text-center py-5 my-5" style="border: 3px solid #1c1c1c; background-color: #fff;">
+        <i class="bi bi-heart" style="font-size: 5rem; color: var(--accent-pop);"></i>
+        <h3 class="brand-font mt-4 mb-3">YOUR WISHLIST IS EMPTY</h3>
+        <p class="text-muted mb-4" style="font-family: 'Montserrat', sans-serif;">Start liking items and they'll appear here!</p>
+        <a href="/" class="btn btn-trendy px-5 py-3">START SHOPPING</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .heart-btn {
+        background: rgba(255,255,255,0.9);
+        border: none;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: #ccc;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .heart-btn.active {
+        background-color: var(--accent-pop);
+        color: #fff;
+    }
+    .heart-btn:hover {
+        transform: scale(1.15);
+    }
+</style>
+{% endblock %}

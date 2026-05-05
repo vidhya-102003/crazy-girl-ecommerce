@@ -1,0 +1,492 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CRAZY GIRL{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'cg.png' %}">
+    {% block meta %}{% endblock %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/crazy-girl.css' %}">
+    <style>
+        /* Page Specific Overrides */
+        .footer-trendy {
+            background-color: var(--primary-dark);
+            color: #fff;
+            border-top: 2px solid var(--accent-pop);
+        }
+
+        .footer-trendy .brand-font {
+            font-size: 1.5rem !important;
+            margin-bottom: 0;
+            text-decoration: none;
+        }
+
+        .footer-trendy .pop {
+            color: var(--accent-pop);
+        }
+
+        .footer-heading {
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-pop);
+            padding-left: 5px;
+        }
+
+        .social-icons a {
+            color: #fff;
+            background-color: #3a3a3a;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            text-decoration: none;
+        }
+
+        .social-icons a:hover {
+            background-color: var(--accent-pop);
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 0, 127, 0.4);
+        }
+
+        .footer-input {
+            background-color: #2d2d2d;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 50px;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-input:focus {
+            background-color: #3a3a3a;
+            border-color: var(--accent-pop);
+            box-shadow: 0 0 0 3px rgba(255, 0, 127, 0.25);
+            color: #fff;
+        }
+
+        .footer-input::placeholder {
+            color: #666;
+        }
+
+        .footer-divider {
+            border-color: #333;
+        }
+
+        .hover-opacity-100 {
+            opacity: 0.5;
+        }
+
+        .hover-opacity-100:hover {
+            opacity: 1 !important;
+        }
+
+        /* Staggered Delay Classes */
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        .transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast-icon {
+            color: var(--accent-pop);
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Trendy Navbar -->
+    <nav class="navbar navbar-expand-lg trendy-nav sticky-top py-3">
+        <div class="container">
+            <!-- Filter Button (Absolute Left) -->
+            <button class="btn btn-outline-light d-flex align-items-center justify-content-center me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterDrawer" aria-controls="filterDrawer" 
+                style="border: 2px solid #fff; border-radius: 0; width: 42px; height: 42px; padding: 0;" title="Filters">
+                <i class="bi bi-list" style="font-size: 1.8rem;"></i>
+            </button>
+
+            <!-- Brand -->
+            <a class="navbar-brand brand-font d-flex align-items-center gap-2" href="/">
+                <span>CRAZY<span class="pop">GIRL</span></span>
+            </a>
+
+            <!-- Mobile Toggle Button -->
+            <button class="navbar-toggler shadow-none px-2" type="button" data-bs-toggle="collapse"
+                data-bs-target="#trendyNavbar" aria-controls="trendyNavbar" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navbar Links & Actions -->
+            <div class="collapse navbar-collapse justify-content-center" id="trendyNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+
+                    <li class="nav-item mx-2">
+                        <a class="nav-link {% if current_tab == 'trending' %}active{% endif %}" href="/?tab=trending">Trending</a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link {% if current_tab == 'new_drops' %}active{% endif %}" href="/?tab=new_drops">New Drops</a>
+                    </li>
+                    <li class="nav-item ms-lg-3 d-none d-lg-block">
+                        <form action="/" method="GET" class="d-flex align-items-center">
+                            <div class="search-box-nav" style="position: relative;">
+                                <input type="text" name="q" placeholder="SEARCH..." 
+                                    style="background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.5); color: #fff; font-size: 0.75rem; letter-spacing: 2px; padding: 5px 30px 5px 5px; width: 150px; outline: none; transition: all 0.3s ease;">
+                                <button type="submit" style="background: none; border: none; color: #fff; position: absolute; right: 0; top: 50%; transform: translateY(-50%);">
+                                    <i class="bi bi-search" style="font-size: 0.9rem;"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-3">
+                    {% if request.user.is_authenticated %}
+                    <!-- Wishlist Button -->
+                    <a href="/wishlist/" class="btn btn-outline-trendy d-flex align-items-center gap-2 position-relative" title="My Wishlist" style="padding: 0.4rem 1rem;">
+                        <i class="bi bi-heart-fill" style="font-size: 1rem;"></i>
+                        <span style="font-size: 0.75rem;">Wishlist</span>
+                    </a>
+
+                    <!-- Bag Button -->
+                    <a href="/cart/" class="btn btn-trendy d-flex align-items-center gap-2 position-relative" id="bagButton">
+                        <i class="bi bi-handbag-fill"></i>
+                        <span>Bag</span>
+                        <span id="bagCountBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill" 
+                              style="background-color: var(--accent-pop); font-size: 0.6rem; display: none;">0</span>
+                    </a>
+                    {% else %}
+                    <!-- Auth Links -->
+                    <a href="/accounts/login/" class="btn btn-outline-trendy">Log In</a>
+                    <a href="/accounts/register/" class="btn btn-trendy">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Global Mega-Drawer (Filters & Account) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="filterDrawer" aria-labelledby="filterDrawerLabel" style="border-right: 5px solid var(--accent-pop);">
+        <div class="offcanvas-header border-bottom py-4">
+            <h5 class="offcanvas-title brand-font" id="filterDrawerLabel" style="letter-spacing: 2px;">MENU</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <!-- User Account Section -->
+            <div class="p-4 border-bottom" style="background: #fcfcfc;">
+                {% if request.user.is_authenticated %}
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="rounded-circle bg-dark d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; color: var(--accent-pop);">
+                        <i class="bi bi-person-fill" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-muted" style="letter-spacing: 1px;">HELLO,</p>
+                        <h6 class="mb-0 brand-font">{{ request.user.username }}</h6>
+                    </div>
+                </div>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-3">
+                        <a href="/accounts/dashboard/" class="text-decoration-none text-dark d-flex align-items-center gap-3 fw-bold small transition" style="letter-spacing: 1px;">
+                            <i class="bi bi-person-vcard" style="color: var(--accent-pop);"></i> MY DASHBOARD
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/accounts/logout/" class="text-decoration-none text-danger d-flex align-items-center gap-3 fw-bold small transition" style="letter-spacing: 1px;">
+                            <i class="bi bi-box-arrow-right"></i> LOGOUT
+                        </a>
+                    </li>
+                </ul>
+                {% else %}
+                <div class="text-center py-3">
+                    <p class="small text-muted mb-3">Join the CRAZY GIRL community</p>
+                    <div class="d-grid gap-2">
+                        <a href="/accounts/login/" class="btn btn-trendy">LOG IN</a>
+                        <a href="/accounts/register/" class="btn btn-outline-dark rounded-0">REGISTER</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Filters Section (Only on Home Page) -->
+            <div class="p-4">
+                {% if request.resolver_match.url_name == 'home' %}
+                <h6 class="brand-font mb-4" style="font-size: 0.9rem; letter-spacing: 1px; color: #888;">SHOP FILTERS</h6>
+                <form method="GET" action="/">
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">SEARCH</label>
+                        <input type="text" name="q" class="form-control rounded-0 border-dark p-3" placeholder="Looking for..." value="{{ query|default:'' }}">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">SORT BY</label>
+                        <select name="sort" class="form-select rounded-0 border-dark p-3">
+                            <option value="">Default</option>
+                            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                            <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">CATEGORY</label>
+                        <select name="category" class="form-select rounded-0 border-dark p-3">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">PRICE RANGE (₹)</label>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="min_price" class="form-control rounded-0 border-dark p-3" placeholder="Min" value="{{ min_price|default:'' }}">
+                            <input type="number" name="max_price" class="form-control rounded-0 border-dark p-3" placeholder="Max" value="{{ max_price|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="mb-5">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="in_stock" id="inStockCheck" {% if in_stock == 'on' %}checked{% endif %}>
+                            <label class="form-check-label small fw-bold" for="inStockCheck" style="margin-left: 10px;">IN STOCK ONLY</label>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-trendy py-3">APPLY FILTERS</button>
+                        <a href="/" class="btn btn-outline-dark rounded-0 py-3">CLEAR ALL</a>
+                    </div>
+                </form>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-shop mb-3 d-block" style="font-size: 2rem; color: #eee;"></i>
+                    <a href="/" class="btn btn-outline-dark rounded-0 px-4">BACK TO SHOP</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="animate-fade-in">
+    {% block content %}
+    {% endblock %}
+    </div>
+
+    <!-- Trendy Footer -->
+    <footer class="footer-trendy mt-auto pt-5 pb-4 animate-fade-in delay-4" style="background: #1c1c1c; border-top: 4px solid var(--accent-pop);">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Brand & Bio -->
+                <div class="col-lg-4 col-md-6">
+                    <a class="navbar-brand brand-font d-flex align-items-center gap-2 mb-3" href="/" style="color: #fff !important;">
+                        <span>CRAZY<span class="pop">GIRL</span></span>
+                    </a>
+                    <p class="small mb-4 pe-md-4" style="line-height: 1.8; color: #ddd !important;">
+                        Redefining edgy fashion since 2026. Join the movement. Wear the vibe. Stay Unstoppable.
+                    </p>
+                    <div class="d-flex gap-3 social-icons">
+                        <a href="#" class="text-white hover-pop transition"><i class="bi bi-instagram" style="font-size: 1.2rem;"></i></a>
+                        <a href="#" class="text-white hover-pop transition"><i class="bi bi-tiktok" style="font-size: 1.2rem;"></i></a>
+                        <a href="#" class="text-white hover-pop transition"><i class="bi bi-twitter-x" style="font-size: 1.2rem;"></i></a>
+                    </div>
+                </div>
+
+                <!-- Shop Links -->
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h6 class="brand-font mb-4 text-white" style="font-size: 0.8rem; letter-spacing: 2px;">SHOP</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li class="mb-2"><a href="/" class="text-white small text-decoration-none hover-pop transition">All Clothing</a></li>
+                        <li class="mb-2"><a href="/?tab=new_drops" class="text-white small text-decoration-none hover-pop transition">New Drops</a></li>
+                        <li class="mb-2"><a href="/?tab=trending" class="text-white small text-decoration-none hover-pop transition">Trending</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="col-lg-6 col-md-12">
+                    <h6 class="brand-font mb-4 text-white" style="font-size: 0.8rem; letter-spacing: 2px;">JOIN THE INNER CIRCLE</h6>
+                    <p class="mb-3" style="color: #ddd; font-size: 0.85rem;">Get early access to drops and exclusive discounts.</p>
+                    <form class="d-flex gap-0" onsubmit="event.preventDefault(); showToast('Welcome to the Circle!', 'bi-stars'); this.reset();">
+                        <input type="email" class="form-control rounded-0 border-0 p-3" placeholder="YOUR@EMAIL.COM" required
+                            style="background: #2a2a2a; color: #fff; font-size: 0.8rem; letter-spacing: 1px;">
+                        <button class="btn btn-trendy px-4 rounded-0 brand-font" type="submit" style="font-size: 0.8rem;">JOIN</button>
+                    </form>
+                </div>
+            </div>
+
+            <hr class="mt-5 mb-4" style="border-color: #444;">
+
+            <!-- Bottom Footer -->
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    <p class="mb-0 small" style="color: #888;">&copy; 2026 CRAZY GIRL. DESIGNED FOR THE FEARLESS.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showToast(message, icon = 'bi-check-circle-fill', type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast';
+            
+            const iconColor = type === 'error' ? '#ff0000' : 'var(--accent-pop)';
+            
+            toast.innerHTML = `
+                <i class="bi ${icon} toast-icon" style="color: ${iconColor} !important;"></i>
+                <div class="toast-message brand-font" style="font-size: 0.8rem; letter-spacing: 1px;">${message.toUpperCase()}</div>
+            `;
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Auto remove
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        async function toggleWishlist(productId, btnElement) {
+            try {
+                const formData = new FormData();
+                formData.append('ajax', 'true');
+                formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+                const response = await fetch(`/wishlist/toggle/${productId}/`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    const icon = btnElement.querySelector('i');
+                    const textSpan = btnElement.querySelector('.btn-text');
+                    if (data.action === 'added') {
+                        btnElement.classList.add('active');
+                        icon.classList.replace('bi-heart', 'bi-heart-fill');
+                        if (textSpan) textSpan.textContent = 'LIKED';
+                        showToast('Added to Wishlist', 'bi-heart-fill');
+                    } else {
+                        btnElement.classList.remove('active');
+                        icon.classList.replace('bi-heart-fill', 'bi-heart');
+                        if (textSpan) textSpan.textContent = 'LIKE';
+                        showToast('Removed from Wishlist', 'bi-heart');
+                    }
+                    
+                    // If we are on the wishlist page, remove the card
+                    if (window.location.pathname === '/wishlist/') {
+                        btnElement.closest('.col-md-4').remove();
+                        if (document.querySelectorAll('.col-md-4').length === 0) {
+                            location.reload(); // Show empty state
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Wishlist error:', error);
+                showToast('Something went wrong', 'bi-exclamation-triangle-fill');
+            }
+        }
+
+        async function handleAddToBag(formElement) {
+            try {
+                const formData = new FormData(formElement);
+                formData.append('ajax', 'true');
+
+                const response = await fetch(formElement.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    updateBagCount(data.cart_count);
+                    showToast('Added to your Bag!', 'bi-bag-check-fill');
+                    return true;
+                }
+            } catch (error) {
+                console.error('Cart error:', error);
+                showToast('Could not add to bag', 'bi-exclamation-triangle-fill');
+            }
+            return false;
+        }
+
+        function updateBagCount(count) {
+            const badge = document.getElementById('bagCountBadge');
+            if (badge) {
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+
+        // Initialize bag count if available
+        window.addEventListener('DOMContentLoaded', () => {
+            // Scroll Reveal Observer
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, { 
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px' // Trigger slightly before it comes into view
+            });
+
+            document.querySelectorAll('.animate-reveal').forEach(el => {
+                revealObserver.observe(el);
+            });
+        });
+    </script>
+</body>
+
+</html>
